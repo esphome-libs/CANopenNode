@@ -36,8 +36,8 @@
 #if ((CO_CONFIG_CRC16)&CO_CONFIG_CRC16_ENABLE) == 0
 #error CO_CONFIG_CRC16_ENABLE must be enabled.
 #endif
-#if CO_CONFIG_SDO_SRV_BUFFER_SIZE < 900
-#error CO_CONFIG_SDO_SRV_BUFFER_SIZE must be greater or equal than 900.
+#if CO_CONFIG_SDO_SRV_BUFFER_SIZE < CO_SDO_SRV_BLOCK_BUFFER_SIZE
+#error CO_CONFIG_SDO_SRV_BUFFER_SIZE must be at least CO_CONFIG_SDO_SRV_BLKSIZE * 7 + 2 (a block and its CRC).
 #endif
 #if (CO_CONFIG_SDO_SRV_BLKSIZE < 1) || (CO_CONFIG_SDO_SRV_BLKSIZE > 127)
 #error CO_CONFIG_SDO_SRV_BLKSIZE must be from 1 to 127.
@@ -952,9 +952,10 @@ CO_SDOserver_process(CO_SDOserver_t* SDO, bool_t NMTisPreOrOperational, uint32_t
                             SDO->block_crcEnabled = false;
                         }
 
-                        /* get blksize and verify it */
+                        /* get blksize and verify it: the buffer must hold a whole block, for retransmission */
                         SDO->block_blksize = SDO->CANrxData[4];
-                        if (SDO->block_blksize < 1 || SDO->block_blksize > 127) {
+                        if (SDO->block_blksize < 1 || SDO->block_blksize > 127
+                            || (SDO->block_blksize * 7U) > CO_CONFIG_SDO_SRV_BUFFER_SIZE) {
                             abortCode = CO_SDO_AB_BLOCK_SIZE;
                             SDO->state = CO_SDO_ST_ABORT;
                             break;
@@ -986,7 +987,8 @@ CO_SDOserver_process(CO_SDOserver_t* SDO, bool_t NMTisPreOrOperational, uint32_t
                 case CO_SDO_ST_UPLOAD_BLK_SUBBLOCK_CRSP: {
                     if (SDO->CANrxData[0] == 0xA2) {
                         SDO->block_blksize = SDO->CANrxData[2];
-                        if (SDO->block_blksize < 1 || SDO->block_blksize > 127) {
+                        if (SDO->block_blksize < 1 || SDO->block_blksize > 127
+                            || (SDO->block_blksize * 7U) > CO_CONFIG_SDO_SRV_BUFFER_SIZE) {
                             abortCode = CO_SDO_AB_BLOCK_SIZE;
                             SDO->state = CO_SDO_ST_ABORT;
                             break;

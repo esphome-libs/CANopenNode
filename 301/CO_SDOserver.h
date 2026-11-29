@@ -30,13 +30,20 @@
     (CO_CONFIG_SDO_SRV_SEGMENTED | CO_CONFIG_GLOBAL_FLAG_CALLBACK_PRE | CO_CONFIG_GLOBAL_FLAG_TIMERNEXT                \
      | CO_CONFIG_GLOBAL_FLAG_OD_DYNAMIC)
 #endif
-#ifndef CO_CONFIG_SDO_SRV_BUFFER_SIZE
-#define CO_CONFIG_SDO_SRV_BUFFER_SIZE 32U
-#endif
 /* Maximum number of segments per block the server announces for block download, 1 to 127 (the buffer may limit it
- * further). Lower it if the CAN receive path can't take a long train of frames. */
+ * further). Lower it if the CAN receive path can't take a long train of frames. With the default buffer it also caps
+ * block upload: a client asking for larger blocks gets CO_SDO_AB_BLOCK_SIZE. */
 #ifndef CO_CONFIG_SDO_SRV_BLKSIZE
 #define CO_CONFIG_SDO_SRV_BLKSIZE 127U
+#endif
+/* Smallest buffer for block transfer: a whole block, 7 bytes per segment, and the 2-byte CRC of a download. */
+#define CO_SDO_SRV_BLOCK_BUFFER_SIZE ((CO_CONFIG_SDO_SRV_BLKSIZE * 7U) + 2U)
+#ifndef CO_CONFIG_SDO_SRV_BUFFER_SIZE
+#if ((CO_CONFIG_SDO_SRV)&CO_CONFIG_SDO_SRV_BLOCK) != 0
+#define CO_CONFIG_SDO_SRV_BUFFER_SIZE (CO_SDO_SRV_BLOCK_BUFFER_SIZE > 32U ? CO_SDO_SRV_BLOCK_BUFFER_SIZE : 32U)
+#else
+#define CO_CONFIG_SDO_SRV_BUFFER_SIZE 32U
+#endif
 #endif
 
 #ifdef __cplusplus

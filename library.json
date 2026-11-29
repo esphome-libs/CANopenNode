@@ -1,6 +1,6 @@
 {
   "name": "CANopenNode",
-  "version": "4.1.0-esphome.2",
+  "version": "4.1.0-esphome.3",
   "description": "CANopen protocol stack, with the ESPHome target header (CO_driver_target.h). The application provides the CAN driver functions.",
   "keywords": "canopen, can",
   "license": "Apache-2.0",
