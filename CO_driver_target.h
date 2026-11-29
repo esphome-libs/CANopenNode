@@ -35,12 +35,10 @@ extern "C" {
 /* Stack configuration: only what the component uses. Services whose default is on but whose sources aren't built
  * (LEDs, LSS) or that aren't used yet (TIME, SYNC) are turned off, the other services default to off; PDO and storage
  * (0x1010 / 0x1011, for the PDO parameters) are enabled by codegen (enable_pdo()).
- * The SDO server is segmented only: block transfer needs a buffer of at least 900 bytes. */
+ * The SDO server is segmented only unless codegen enables block transfer; its buffer then defaults to a whole block
+ * (CO_CONFIG_SDO_SRV_BLKSIZE * 7 + 2, see CO_SDOserver.h), otherwise to 32 bytes. */
 #ifndef CO_CONFIG_SDO_SRV
 #define CO_CONFIG_SDO_SRV (CO_CONFIG_SDO_SRV_SEGMENTED)
-#endif
-#ifndef CO_CONFIG_SDO_SRV_BUFFER_SIZE
-#define CO_CONFIG_SDO_SRV_BUFFER_SIZE 32
 #endif
 #ifndef CO_CONFIG_NMT
 #define CO_CONFIG_NMT (CO_CONFIG_NMT_CALLBACK_CHANGE)
